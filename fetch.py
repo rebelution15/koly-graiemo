@@ -133,10 +133,10 @@ def fetch_max():
         for x in items:
             if x.get("status") != 0:
                 add_range(days, d, f"{x['from']}-{x['to']}", spill)
-    # apply the after-midnight tail only to days that are already published
+    # the after-midnight tail lands on the next day even if it is not published yet
     for dt, v in spill.items():
-        if dt in days:
-            mark(days, dt, 0, v.rfind('1') + 1)
+        days.setdefault(dt, "0" * 48)
+        mark(days, dt, 0, v.rfind('1') + 1)
     return days
 
 
@@ -153,7 +153,12 @@ def main():
         p = people.get(pid, {})
         days = {k: v for k, v in (p.get("days") or {}).items() if k >= keep_from}
         try:
-            days.update(fn())
+            fresh = fn()
+            days.update(fresh)
+            # no schedule published for today/tomorrow = power all day
+            for off in (0, 1):
+                d = (today + timedelta(days=off)).isoformat()
+                days[d] = fresh.get(d, "0" * 48)
             p.update(queue=queue, days=days, error=None, fetchedAt=now.isoformat(timespec="seconds"))
         except Exception as e:  # keep old data, report the error
             p.update(queue=queue, days=days, error=f"{type(e).__name__}: {e}"[:300])
