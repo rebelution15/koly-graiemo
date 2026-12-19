@@ -9,8 +9,8 @@
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121418);--ink:light-dark(#15171c,#f2f2ee);--mute:light-dark(#5b606b,#a3a7b0);
---on:#ffd60a;--off:light-dark(#2a2d34,#3a3f4a);--free:#2f6bff;--line:light-dark(#e4e5e8,#262a31);
---panel:light-dark(#f4f5f7,#1a1d22);--now:#ff3d5a;--nw:96px}
+--on:#ffd60a;--off:light-dark(#2a2d34,#5a606c);--free:#2f6bff;--line:light-dark(#e4e5e8,#262a31);
+--panel:light-dark(#f4f5f7,#1a1d22);--busy:#e5484d;--now:var(--ink);--err:#e5484d;--nw:96px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -23,26 +23,21 @@ h2{font:500 clamp(20px,3vw,26px)/1.2 Unbounded,system-ui,sans-serif;margin:0 0 1
 #ans{font-size:clamp(18px,2.6vw,24px);font-weight:700;margin:0;max-width:60ch}
 #ans small{display:block;font-size:16px;font-weight:600;opacity:.75}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
-button,select{font:inherit;font-size:16px;color:inherit}
+button{font:inherit;font-size:16px;color:inherit}
 button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
 button:hover{border-color:var(--mute)}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button.pri{background:var(--free);color:#fff;border-color:var(--free)}
 :focus-visible{outline:3px solid var(--free);outline-offset:2px}
-select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
 .tl{position:relative}
 .row{display:grid;grid-template-columns:var(--nw) minmax(0,1fr);align-items:center;margin-bottom:6px}
 .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px;line-height:1.2}
 .nm small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
-.tr{display:grid;grid-template-columns:repeat(48,minmax(0,1fr));height:46px;border-radius:8px;overflow:hidden;gap:1px;background:var(--bg)}
-.c{background:var(--on)}
+.tr{display:grid;grid-template-columns:repeat(48,minmax(0,1fr));height:46px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.c:nth-child(2n):not(:last-child){border-right:1px solid var(--line)}
 .c.o{background:var(--off)}
-.c.u{background:repeating-linear-gradient(45deg,var(--panel) 0 6px,var(--line) 6px 12px)}
 .tr.na{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,var(--panel) 0 10px,var(--line) 10px 20px);color:var(--mute);font-size:14px;font-weight:600;padding:0 8px;text-align:center}
 .row.all .tr{height:56px}
-.row.all .c{background:var(--panel)}
-.row.all .c.f{background:var(--free)}
-.row.all .nm{color:var(--free)}
+.row.all .c.b{background:var(--busy)}
 .hrs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));font-size:13px;color:var(--mute);margin:0 0 6px var(--nw)}
 .hrs span:nth-child(2n){visibility:hidden}
 .now{position:absolute;top:0;bottom:0;width:2px;background:var(--now);left:calc(var(--nw) + (100% - var(--nw)) * var(--f));pointer-events:none}
@@ -50,9 +45,9 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
 .key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:12px}
 .key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
 .hint{font-size:14px;color:var(--mute);margin:6px 0 0}
-.win{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.win{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
 .w{background:var(--free);color:#fff;border-radius:12px;padding:14px 16px}
-.w b{display:block;font:700 26px/1.1 Unbounded,system-ui,sans-serif}
+.w b{display:block;font:700 26px/1.1 Unbounded,system-ui,sans-serif;white-space:nowrap}
 .w.past{background:var(--panel);color:var(--mute)}
 .none{background:var(--panel);border-radius:12px;padding:16px}
 .alt{background:var(--panel)}
@@ -61,10 +56,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
 .s b{font-size:18px}
 .s p{margin:4px 0 0;font-size:14px;color:var(--mute)}
 .s a{color:inherit}
-.s .err{color:var(--now)}
-.set{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;margin-top:20px}
-.set label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
-#msg{font-size:14px;color:var(--mute);min-height:1.5em;margin:8px 0 0}
+.s .err{color:var(--err)}
 @media(max-width:700px){:root{--nw:66px}.nm{font-size:14px}.tr{height:40px}.hrs span:nth-child(4n+3){visibility:hidden}}
 </style>
 </head>
@@ -79,7 +71,7 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
 <div class="tabs" id="days"></div>
 <div class="hrs" id="hrs"></div>
 <div class="tl" id="tl"></div>
-<div class="key"><span><i style="background:var(--on)"></i>світло є</span><span><i style="background:var(--off)"></i>відключення</span><span><i style="background:var(--free)"></i>світло в обох — можна грати</span></div>
+<div class="key"><span><i style="background:var(--off)"></i>відключення</span><span><i style="background:var(--busy)"></i>разом не можемо</span><span><i style="border:1px solid var(--line)"></i>без заливки — світло є</span></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -90,24 +82,18 @@ select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--
 <section class="band alt"><div class="wrap">
 <h2>Звідки графіки</h2>
 <div class="src" id="src"></div>
-<p class="hint">Графіки оновлюються автоматично щогодини з офіційних даних обленерго.</p>
-<div class="set">
-<label>Мінімум для гри<select id="min"><option value="1">30 хв</option><option value="2">1 год</option><option value="3">1,5 год</option><option value="4">2 год</option><option value="6">3 год</option></select></label>
-<label>Запас після появи світла<select id="buf"><option value="0">без запасу</option><option value="1">30 хв</option><option value="2">1 год</option></select></label>
-<button id="share" class="pri">Копіювати план</button>
-</div>
-<p id="msg"></p>
+<p class="hint">Графіки оновлюються автоматично кожні 30 хвилин з офіційних даних обленерго.</p>
 </div></section>
 </main>
 
 <script>
 {
-const SL=48,KEY='kolygraiemo:set';
+const SL=48;
 const PEOPLE=[
   {id:'igor',name:'Ігор',queue:'1-1',org:'Закарпаттяобленерго',url:'https://zakarpat.energy/customers/break-in-electricity-supply/schedule/'},
   {id:'max',name:'Макс',queue:'5-2',org:'Прикарпаттяобленерго',url:'https://svitlo.oe.if.ua/'}];
 const D={}; // id -> {days:{date:'0101..'}, fetchedAt, error}
-let S={day:0,min:2,buf:0},status='loading';
+let S={day:0},status='loading';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const dk=o=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -119,13 +105,12 @@ function runs(a,v){const r=[];let s=-1;for(let i=0;i<=SL;i++){const x=i<SL&&a[i]
 
 // slots for person on day offset: array of 0/1, or null if not published
 function slots(p,o){const s=D[p.id]?.days?.[dk(o)];return typeof s==='string'&&/^[01]{48}$/.test(s)?[...s].map(Number):null}
-function eff(a){const b=+S.buf,r=a.slice();if(b)for(let i=0;i<SL;i++)if(!a[i])for(let j=1;j<=b;j++)if(i-j>=0&&a[i-j]){r[i]=1;break}return r}
 function common(o){ // null if anyone's schedule is missing
   const f=Array(SL).fill(1);
-  for(const p of PEOPLE){const a=slots(p,o);if(!a)return null;const e=eff(a);for(let i=0;i<SL;i++)if(e[i])f[i]=0}
+  for(const p of PEOPLE){const a=slots(p,o);if(!a)return null;for(let i=0;i<SL;i++)if(a[i])f[i]=0}
   return f;
 }
-const wins=o=>{const f=common(o);return f?runs(f,1).filter(([s,e])=>e-s>=+S.min):null};
+const wins=o=>{const f=common(o);return f?runs(f,1):null};
 const nowFrac=()=>{const d=new Date();return (d.getHours()*60+d.getMinutes())/1440};
 const nowSlot=()=>{const d=new Date();return d.getHours()*2+(d.getMinutes()>=30?1:0)};
 const ago=t=>{const m=Math.round((Date.now()-new Date(t))/60000);return isNaN(m)?'':m<1?'щойно':m<60?m+' хв тому':m<1440?Math.floor(m/60)+' год тому':new Date(t).toLocaleString('uk-UA',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})};
@@ -145,7 +130,7 @@ function answer(){
       A.innerHTML='Наступна гра: '+(o?'завтра ':'сьогодні ')+hm(s)+'–'+hm(e)+'<small>'+esc(dur(e-s))+' разом · через '+esc(durM(o*1440+s*30-mins))+'</small>';return;
     }
   }
-  A.innerHTML='Сьогодні й завтра немає спільного вікна<small>Спробуй зменшити мінімум для гри або запас</small>';
+  A.innerHTML='Сьогодні й завтра немає спільного вікна';
 }
 
 function render(){
@@ -157,32 +142,21 @@ function render(){
     (a?`<div class="tr">${a.map((v,i)=>`<div class="c${v?' o':''}" title="${hm(i)}–${hm(i+1)}: ${v?'відключення':'світло є'}"></div>`).join('')}</div>`
       :`<div class="tr na">${status==='loading'?'завантажую…':'графік ще не опубліковано'}</div>`)+`</div>`};
   $('tl').innerHTML=PEOPLE.map(row).join('')
-   +`<div class="row all"><div class="nm">Разом</div>`+(f?`<div class="tr">${f.map((v,i)=>`<div class="c${v?' f':''}" title="${hm(i)}–${hm(i+1)}"></div>`).join('')}</div>`:`<div class="tr na">чекаю обидва графіки</div>`)+`</div>`
+   +`<div class="row all"><div class="nm">Разом</div>`+(f?`<div class="tr">${f.map((v,i)=>`<div class="c${v?'':' b'}" title="${hm(i)}–${hm(i+1)}: ${v?'можемо грати':'разом не можемо'}"></div>`).join('')}</div>`:`<div class="tr na">чекаю обидва графіки</div>`)+`</div>`
    +(o===0?`<div class="now" style="--f:${nowFrac()}"></div>`:'');
   $('wt').textContent='Спільні вікна · '+(o?'завтра':'сьогодні');
-  const w=f?runs(f,1).filter(([s,e])=>e-s>=+S.min):null,ns=nowSlot();
+  const w=wins(o),ns=nowSlot();
   $('win').innerHTML=!w?`<div class="none">Поки немає обох графіків на ${o?'завтра':'сьогодні'}.</div>`
    :w.length?w.map(([s,e])=>{const past=o===0&&e<=ns;return `<div class="w${past?' past':''}"><b>${hm(s)}–${hm(e)}</b>${dur(e-s)}${past?' · минуло':''}</div>`}).join('')
-   :`<div class="none">Немає вікна від ${esc(dur(+S.min))}, коли світло є в обох.</div>`;
+   :`<div class="none">Немає часу, коли світло є в обох.</div>`;
   $('src').innerHTML=PEOPLE.map(p=>{const d=D[p.id];return `<div class="s"><b>${p.name}</b> · черга ${p.queue}
     <p><a href="${p.url}">${p.org}</a></p>
     <p>${d?.fetchedAt?'Оновлено '+esc(ago(d.fetchedAt)):status==='loading'?'Завантажую…':'Ще не оновлювалось'}</p>
     ${d?.error?`<p class="err">Остання спроба не вдалась: ${esc(d.error)}</p>`:''}</div>`}).join('');
-  $('min').value=S.min;$('buf').value=S.buf;
   answer();
 }
 
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s){S.min=+s.min||2;S.buf=+s.buf||0}}catch(e){}
-const saveSet=()=>{try{localStorage.setItem(KEY,JSON.stringify({min:S.min,buf:S.buf}))}catch(e){}};
 $('days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){S.day=+b.dataset.d;render()}});
-$('min').onchange=e=>{S.min=+e.target.value;saveSet();render()};
-$('buf').onchange=e=>{S.buf=+e.target.value;saveSet();render()};
-$('share').onclick=async()=>{
-  const lines=[0,1].map(o=>{const w=wins(o);return (o?'Завтра':'Сьогодні')+' ('+dlabel(o)+'): '+(!w?'графік ще не опубліковано':w.length?w.map(([s,e])=>hm(s)+'–'+hm(e)).join(', '):'немає спільного часу')});
-  const txt='Коли граємо (Ігор + Макс)\n'+lines.join('\n');
-  try{await navigator.clipboard.writeText(txt);$('msg').textContent='Скопійовано — встав у чат.'}
-  catch(err){$('msg').textContent=txt}
-};
 
 render();
 async function load(){

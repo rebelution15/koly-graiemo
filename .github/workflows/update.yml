@@ -2,7 +2,7 @@ name: Оновити графіки
 
 on:
   schedule:
-    - cron: "7 * * * *"   # щогодини (UTC), GitHub може запускати із затримкою
+    - cron: "7,37 * * * *"   # кожні 30 хв, GitHub може запускати із затримкою
   workflow_dispatch:
 
 permissions:
