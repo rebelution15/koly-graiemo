@@ -120,7 +120,7 @@ def fetch_igor(today):
             continue
         rows = parse_gpv(get(api + value))
         days[(today + timedelta(days=off)).isoformat()] = rows[0]  # row 0 = 1-1
-    return days
+    return days, set(days)
 
 
 def fetch_max():
@@ -133,11 +133,12 @@ def fetch_max():
         for x in items:
             if x.get("status") != 0:
                 add_range(days, d, f"{x['from']}-{x['to']}", spill)
+    published = set(days)
     # the after-midnight tail lands on the next day even if it is not published yet
     for dt, v in spill.items():
         days.setdefault(dt, "0" * 48)
         mark(days, dt, 0, v.rfind('1') + 1)
-    return days
+    return days, published
 
 
 def main():
@@ -153,12 +154,16 @@ def main():
         p = people.get(pid, {})
         days = {k: v for k, v in (p.get("days") or {}).items() if k >= keep_from}
         try:
-            fresh = fn()
+            fresh, published = fn()
             days.update(fresh)
-            # no schedule published for today/tomorrow = power all day
+            # no schedule published for today/tomorrow = power all day; remember which were assumed
+            missing = []
             for off in (0, 1):
                 d = (today + timedelta(days=off)).isoformat()
+                if d not in published:
+                    missing.append(d)
                 days[d] = fresh.get(d, "0" * 48)
+            p["missing"] = missing
             p.update(queue=queue, days=days, error=None, fetchedAt=now.isoformat(timespec="seconds"))
         except Exception as e:  # keep old data, report the error
             p.update(queue=queue, days=days, error=f"{type(e).__name__}: {e}"[:300])
