@@ -157,7 +157,7 @@ function render(){
    +(o===0?`<div class="now" style="--f:${nowFrac()}"></div>`:'');
   $('wt').textContent='Спільні вікна · '+(o?'завтра':'сьогодні');
   const w=winsFor(o),nowG=SL+nowSlot();
-  $('win').innerHTML=!w?`<div class="none">Поки немає обох графіків на ${o?'завтра':'сьогодні'}.</div>`
+  $('win').innerHTML=f&&f.every(v=>v)?`<div class="none">Графіків немає</div>`:!w?`<div class="none">Поки немає обох графіків на ${o?'завтра':'сьогодні'}.</div>`
    :w.length?w.map(([s,e])=>{const past=e<=nowG,sd=dayOf(s),ed=dayOf(e,1);const note=(sd!==o?' · з '+tOf(s)+' '+dw(sd):'')+(ed!==o?' · до '+tOf(e,1)+' '+dw(ed):'');return `<div class="w${past?' past':''}"><b>${tOf(s)}–${tOf(e,1)}</b>${dur(e-s)}${note}</div>`}).join('')
    :`<div class="none">Немає часу, коли світло є в обох.</div>`;
   $('src').innerHTML=PEOPLE.map(p=>{const d=D[p.id];return `<div class="s"><b>${p.name}</b> · черга ${p.queue}
