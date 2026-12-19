@@ -74,7 +74,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <div class="tabs" id="days"></div>
 <div class="hrs" id="hrs"></div>
 <div class="tl" id="tl"></div>
-<div class="key"><span><i style="background:var(--on)"></i>світло є</span><span><i style="background:var(--off)"></i>відключення · разом не ґодні</span><span><i style="background:var(--free)"></i>можна грати разом</span></div>
+<div class="key"><span><i style="background:var(--on)"></i>світло є</span><span><i style="background:var(--off)"></i>відключення · разом не ґодні</span><span><i style="background:var(--free)"></i>ґодні зайти</span></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -113,7 +113,19 @@ function common(o){ // null if anyone's schedule is missing
   for(const p of PEOPLE){const a=slots(p,o);if(!a)return null;for(let i=0;i<SL;i++)if(a[i])f[i]=0}
   return f;
 }
-const wins=o=>{const f=common(o);return f?runs(f,1):null};
+// Common windows over yesterday..day after tomorrow, glued across midnight.
+// Slot g counts half hours from yesterday 00:00; a missing day breaks the chain.
+const DAYS=[-1,0,1,2];
+function allWins(){
+  const r=[];let s=-1;
+  const seq=DAYS.flatMap(o=>{const f=common(o);return f||Array(SL).fill(null)});
+  for(let g=0;g<=seq.length;g++){const x=g<seq.length&&seq[g]===1;if(x&&s<0)s=g;if(!x&&s>=0){r.push([s,g]);s=-1}}
+  return r;
+}
+const dayOf=(g,end)=>Math.floor((end?g-1:g)/SL)-1;              // day offset of a slot (end = exclusive)
+const tOf=(g,end)=>hm(end&&g%SL===0?SL:g%SL);                    // clock time of a slot boundary
+const DW=['учора','сьогодні','завтра','післязавтра'],dw=o=>DW[o+1];
+const winsFor=o=>common(o)?allWins().filter(([s,e])=>dayOf(s)<=o&&dayOf(e,1)>=o):null;
 const nowFrac=()=>{const d=new Date();return (d.getHours()*60+d.getMinutes())/1440};
 const nowSlot=()=>{const d=new Date();return d.getHours()*2+(d.getMinutes()>=30?1:0)};
 const ago=t=>{const m=Math.round((Date.now()-new Date(t))/60000);return isNaN(m)?'':m<1?'щойно':m<60?m+' хв тому':m<1440?Math.floor(m/60)+' год тому':new Date(t).toLocaleString('uk-UA',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})};
@@ -122,18 +134,14 @@ function answer(){
   const A=$('ans');
   if(status==='loading'){A.textContent='Завантажую графіки…';return}
   if(status==='nodb'){A.innerHTML='Графіки не завантажились<small>Перевір інтернет і онови сторінку</small>';return}
-  const d=new Date(),mins=d.getHours()*60+d.getMinutes();
-  for(const o of [0,1]){
-    const w=wins(o);
-    if(!w){if(o===0){A.innerHTML='Графік на сьогодні ще не опубліковано<small>Сторінка оновиться сама, щойно з’являться дані</small>';return}
-      A.innerHTML='Сьогодні спільного вікна вже немає<small>Графік на завтра ще не опубліковано</small>';return}
-    for(const [s,e] of w){
-      if(o===0&&e*30<=mins)continue;
-      if(o===0&&s*30<=mins){A.innerHTML='Ґодні зайти<small>до '+hm(e)+', ще '+esc(durM(e*30-mins))+'</small>';return}
-      A.innerHTML='Ґодні зайти: '+(o?'завтра ':'сьогодні ')+hm(s)+'–'+hm(e)+'<small>'+esc(dur(e-s))+' разом · через '+esc(durM(o*1440+s*30-mins))+'</small>';return;
-    }
-  }
-  A.innerHTML='Сьогодні й завтра немає спільного вікна';
+  if(!common(0)){A.innerHTML='Графік на сьогодні ще не опубліковано<small>Сторінка оновиться сама, щойно з’являться дані</small>';return}
+  const d=new Date(),now=SL+d.getHours()*2+d.getMinutes()/30; // in half-hour units from yesterday 00:00
+  const next=allWins().find(([s,e])=>e>now&&dayOf(s)<=1);
+  if(!next){A.innerHTML=common(1)?'Сьогодні й завтра немає спільного вікна':'Сьогодні спільного вікна вже немає<small>Графік на завтра ще не опубліковано</small>';return}
+  const [s,e]=next,ed=dayOf(e,1),endTxt=tOf(e,1)+(ed!==dayOf(s)||ed!==0?' '+dw(ed):'');
+  if(s<=now){A.innerHTML='Ґодні зайти<small>до '+esc(endTxt)+', ще '+esc(durM(Math.round((e-now)*30)))+'</small>';return}
+  A.innerHTML='Ґодні зайти: '+dw(dayOf(s))+' '+tOf(s)+'–'+esc(tOf(e,1)+(ed!==dayOf(s)?' ('+dw(ed)+')':''))
+    +'<small>'+esc(dur(e-s))+' разом · через '+esc(durM(Math.round((s-now)*30)))+'</small>';
 }
 
 function render(){
@@ -148,9 +156,9 @@ function render(){
    +`<div class="row all"><div class="nm">Разом</div>`+(f?`<div class="tr">${f.map((v,i)=>`<div class="c ${v?'f':'b'}" title="${hm(i)}–${hm(i+1)}: ${v?'можемо грати':'разом не ґодні'}"></div>`).join('')}</div>`:`<div class="tr na">чекаю обидва графіки</div>`)+`</div>`
    +(o===0?`<div class="now" style="--f:${nowFrac()}"></div>`:'');
   $('wt').textContent='Спільні вікна · '+(o?'завтра':'сьогодні');
-  const w=wins(o),ns=nowSlot();
+  const w=winsFor(o),nowG=SL+nowSlot();
   $('win').innerHTML=!w?`<div class="none">Поки немає обох графіків на ${o?'завтра':'сьогодні'}.</div>`
-   :w.length?w.map(([s,e])=>{const past=o===0&&e<=ns;return `<div class="w${past?' past':''}"><b>${hm(s)}–${hm(e)}</b>${dur(e-s)}</div>`}).join('')
+   :w.length?w.map(([s,e])=>{const past=e<=nowG,sd=dayOf(s),ed=dayOf(e,1);const note=(sd!==o?' · з '+tOf(s)+' '+dw(sd):'')+(ed!==o?' · до '+tOf(e,1)+' '+dw(ed):'');return `<div class="w${past?' past':''}"><b>${tOf(s)}–${tOf(e,1)}</b>${dur(e-s)}${note}</div>`}).join('')
    :`<div class="none">Немає часу, коли світло є в обох.</div>`;
   $('src').innerHTML=PEOPLE.map(p=>{const d=D[p.id];return `<div class="s"><b>${p.name}</b> · черга ${p.queue}
     <p><a href="${p.url}">${p.org}</a></p>
