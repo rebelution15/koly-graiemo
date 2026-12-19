@@ -10,7 +10,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121418);--ink:light-dark(#15171c,#f2f2ee);--mute:light-dark(#5b606b,#a3a7b0);
 --on:#ffd60a;--off:light-dark(#2a2d34,#3a3f4a);--free:#2f6bff;--line:light-dark(#e4e5e8,#262a31);
---panel:light-dark(#f4f5f7,#1a1d22);--busy:#e5484d;--glow:rgba(255,214,10,.55);--fglow:rgba(47,107,255,.6);--now:var(--ink);--err:#e5484d;--nw:96px}
+--panel:light-dark(#f4f5f7,#1a1d22);--now:var(--ink);--err:#e5484d;--nw:96px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -36,11 +36,11 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .c:first-child{border-radius:7px 0 0 7px}.c:last-child{border-radius:0 7px 7px 0}
 .c:nth-child(2n):not(:last-child){border-right:1px solid var(--line)}
 .c.o{background:var(--off)}
-.c.l{background:var(--on);box-shadow:0 0 12px 1px var(--glow);position:relative;z-index:1;border-right-color:transparent}
+.c.l{background:var(--on)}
 .tr.na{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,var(--panel) 0 10px,var(--line) 10px 20px);color:var(--mute);font-size:14px;font-weight:600;padding:0 8px;text-align:center}
 .row.all .tr{height:56px}
-.row.all .c.f{background:var(--free);box-shadow:0 0 14px 1px var(--fglow);position:relative;z-index:1;border-right-color:transparent}
-.row.all .c.b,.key i.b{background:repeating-linear-gradient(90deg,var(--busy) 0 5px,transparent 5px 9px) center/100% 3px no-repeat}
+.row.all .c.f{background:var(--free)}
+.row.all .c.b{background:var(--off)}
 .hrs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));font-size:13px;color:var(--mute);margin:0 0 6px var(--nw)}
 .hrs span:nth-child(2n){visibility:hidden}
 .now{position:absolute;top:0;bottom:0;width:2px;background:var(--now);left:calc(var(--nw) + (100% - var(--nw)) * var(--f));pointer-events:none}
@@ -74,7 +74,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <div class="tabs" id="days"></div>
 <div class="hrs" id="hrs"></div>
 <div class="tl" id="tl"></div>
-<div class="key"><span><i style="background:var(--on);box-shadow:0 0 8px var(--glow)"></i>світло є</span><span><i style="background:var(--off)"></i>відключення</span><span><i style="background:var(--free);box-shadow:0 0 8px var(--fglow)"></i>можна грати разом</span><span><i class="b" style="border:1px solid var(--line)"></i>разом не можемо</span></div>
+<div class="key"><span><i style="background:var(--on)"></i>світло є</span><span><i style="background:var(--off)"></i>відключення · разом не можемо</span><span><i style="background:var(--free)"></i>можна грати разом</span></div>
 </div></section>
 
 <section class="band"><div class="wrap">
