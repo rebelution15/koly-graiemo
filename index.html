@@ -74,7 +74,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <div class="tabs" id="days"></div>
 <div class="hrs" id="hrs"></div>
 <div class="tl" id="tl"></div>
-<div class="key"><span><i style="background:var(--on)"></i>світло є</span><span><i style="background:var(--off)"></i>відключення · разом не можемо</span><span><i style="background:var(--free)"></i>можна грати разом</span></div>
+<div class="key"><span><i style="background:var(--on)"></i>світло є</span><span><i style="background:var(--off)"></i>відключення · разом не ґодні</span><span><i style="background:var(--free)"></i>можна грати разом</span></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -130,7 +130,7 @@ function answer(){
     for(const [s,e] of w){
       if(o===0&&e*30<=mins)continue;
       if(o===0&&s*30<=mins){A.innerHTML='Можна грати прямо зараз<small>до '+hm(e)+', ще '+esc(durM(e*30-mins))+'</small>';return}
-      A.innerHTML='Наступна гра: '+(o?'завтра ':'сьогодні ')+hm(s)+'–'+hm(e)+'<small>'+esc(dur(e-s))+' разом · через '+esc(durM(o*1440+s*30-mins))+'</small>';return;
+      A.innerHTML='Ґодні зайти: '+(o?'завтра ':'сьогодні ')+hm(s)+'–'+hm(e)+'<small>'+esc(dur(e-s))+' разом · через '+esc(durM(o*1440+s*30-mins))+'</small>';return;
     }
   }
   A.innerHTML='Сьогодні й завтра немає спільного вікна';
@@ -145,12 +145,12 @@ function render(){
     (a?`<div class="tr">${a.map((v,i)=>`<div class="c ${v?'o':'l'}" title="${hm(i)}–${hm(i+1)}: ${v?'відключення':'світло є'}"></div>`).join('')}</div>`
       :`<div class="tr na">${status==='loading'?'завантажую…':'графік ще не опубліковано'}</div>`)+`</div>`};
   $('tl').innerHTML=PEOPLE.map(row).join('')
-   +`<div class="row all"><div class="nm">Разом</div>`+(f?`<div class="tr">${f.map((v,i)=>`<div class="c ${v?'f':'b'}" title="${hm(i)}–${hm(i+1)}: ${v?'можемо грати':'разом не можемо'}"></div>`).join('')}</div>`:`<div class="tr na">чекаю обидва графіки</div>`)+`</div>`
+   +`<div class="row all"><div class="nm">Разом</div>`+(f?`<div class="tr">${f.map((v,i)=>`<div class="c ${v?'f':'b'}" title="${hm(i)}–${hm(i+1)}: ${v?'можемо грати':'разом не ґодні'}"></div>`).join('')}</div>`:`<div class="tr na">чекаю обидва графіки</div>`)+`</div>`
    +(o===0?`<div class="now" style="--f:${nowFrac()}"></div>`:'');
   $('wt').textContent='Спільні вікна · '+(o?'завтра':'сьогодні');
   const w=wins(o),ns=nowSlot();
   $('win').innerHTML=!w?`<div class="none">Поки немає обох графіків на ${o?'завтра':'сьогодні'}.</div>`
-   :w.length?w.map(([s,e])=>{const past=o===0&&e<=ns;return `<div class="w${past?' past':''}"><b>${hm(s)}–${hm(e)}</b>${dur(e-s)}${past?' · минуло':''}</div>`}).join('')
+   :w.length?w.map(([s,e])=>{const past=o===0&&e<=ns;return `<div class="w${past?' past':''}"><b>${hm(s)}–${hm(e)}</b>${dur(e-s)}</div>`}).join('')
    :`<div class="none">Немає часу, коли світло є в обох.</div>`;
   $('src').innerHTML=PEOPLE.map(p=>{const d=D[p.id];return `<div class="s"><b>${p.name}</b> · черга ${p.queue}
     <p><a href="${p.url}">${p.org}</a></p>
