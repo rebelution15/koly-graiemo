@@ -85,19 +85,28 @@ def parse_gpv(png_bytes):
     return res
 
 
-def slots(ranges):
-    a = ["0"] * 48
-    for r in ranges:
-        m = re.match(r"(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})", r)
-        if not m:
-            continue
-        s = int(m[1]) * 2 + round(int(m[2]) / 30)
-        e = int(m[3]) * 2 + round(int(m[4]) / 30)
-        if e <= s:
-            e = 48
-        for i in range(s, min(e, 48)):
-            a[i] = "1"
-    return "".join(a)
+def mark(days, dt, s, e):
+    """Mark half-hour slots s..e-1 of date dt as outage (OR with what is there)."""
+    a = list(days.get(dt, "0" * 48))
+    for i in range(max(s, 0), min(e, 48)):
+        a[i] = "1"
+    days[dt] = "".join(a)
+
+
+def add_range(days, d, r, spill):
+    """Add 'HH:MM-HH:MM' on date d. A range past midnight (23:00-01:00) puts its tail into spill for d+1."""
+    m = re.match(r"(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})", r)
+    if not m:
+        return
+    s = int(m[1]) * 2 + round(int(m[2]) / 30)
+    e = int(m[3]) * 2 + round(int(m[4]) / 30)
+    days.setdefault(d.isoformat(), "0" * 48)
+    if e > s:
+        mark(days, d.isoformat(), s, e)
+    else:  # ends at 24:00 / 00:00 or crosses midnight
+        mark(days, d.isoformat(), s, 48)
+        if e > 0:
+            mark(spill, (d + timedelta(days=1)).isoformat(), 0, e)
 
 
 def fetch_igor(today):
@@ -116,11 +125,18 @@ def fetch_igor(today):
 
 def fetch_max():
     j = json.loads(get("https://be-svitlo.oe.if.ua/schedule-by-queue?queue=5.2"))
-    days = {}
+    days, spill = {}, {}
     for day in j:
-        dt = datetime.strptime(day["eventDate"], "%d.%m.%Y").date().isoformat()
+        d = datetime.strptime(day["eventDate"], "%d.%m.%Y").date()
+        days.setdefault(d.isoformat(), "0" * 48)
         items = (day.get("queues") or {}).get("5.2") or []
-        days[dt] = slots(f"{x['from']}-{x['to']}" for x in items if x.get("status") != 0)
+        for x in items:
+            if x.get("status") != 0:
+                add_range(days, d, f"{x['from']}-{x['to']}", spill)
+    # apply the after-midnight tail only to days that are already published
+    for dt, v in spill.items():
+        if dt in days:
+            mark(days, dt, 0, v.rfind('1') + 1)
     return days
 
 

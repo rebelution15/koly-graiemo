@@ -129,7 +129,7 @@ function answer(){
       A.innerHTML='Сьогодні спільного вікна вже немає<small>Графік на завтра ще не опубліковано</small>';return}
     for(const [s,e] of w){
       if(o===0&&e*30<=mins)continue;
-      if(o===0&&s*30<=mins){A.innerHTML='Можна грати прямо зараз<small>до '+hm(e)+', ще '+esc(durM(e*30-mins))+'</small>';return}
+      if(o===0&&s*30<=mins){A.innerHTML='Ґодні зайти<small>до '+hm(e)+', ще '+esc(durM(e*30-mins))+'</small>';return}
       A.innerHTML='Ґодні зайти: '+(o?'завтра ':'сьогодні ')+hm(s)+'–'+hm(e)+'<small>'+esc(dur(e-s))+' разом · через '+esc(durM(o*1440+s*30-mins))+'</small>';return;
     }
   }
