@@ -36,7 +36,7 @@ jobs:
           git commit -m "Оновити графіки"
           git pull --rebase -q && git push
       - name: Wait and start next run
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
