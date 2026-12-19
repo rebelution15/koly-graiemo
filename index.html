@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Коли граємо</title>
+<title>Шо, коли?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121418);--ink:light-dark(#15171c,#f2f2ee);--mute:light-dark(#5b606b,#a3a7b0);
---on:#ffd60a;--off:light-dark(#2a2d34,#5a606c);--free:#2f6bff;--line:light-dark(#e4e5e8,#262a31);
---panel:light-dark(#f4f5f7,#1a1d22);--busy:#e5484d;--now:var(--ink);--err:#e5484d;--nw:96px}
+--on:#ffd60a;--off:light-dark(#2a2d34,#3a3f4a);--free:#2f6bff;--line:light-dark(#e4e5e8,#262a31);
+--panel:light-dark(#f4f5f7,#1a1d22);--busy:#e5484d;--glow:rgba(255,214,10,.55);--fglow:rgba(47,107,255,.6);--now:var(--ink);--err:#e5484d;--nw:96px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -32,12 +32,15 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .row{display:grid;grid-template-columns:var(--nw) minmax(0,1fr);align-items:center;margin-bottom:6px}
 .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px;line-height:1.2}
 .nm small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
-.tr{display:grid;grid-template-columns:repeat(48,minmax(0,1fr));height:46px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.tr{display:grid;grid-template-columns:repeat(48,minmax(0,1fr));height:46px;border-radius:8px;border:1px solid var(--line)}
+.c:first-child{border-radius:7px 0 0 7px}.c:last-child{border-radius:0 7px 7px 0}
 .c:nth-child(2n):not(:last-child){border-right:1px solid var(--line)}
 .c.o{background:var(--off)}
+.c.l{background:var(--on);box-shadow:0 0 12px 1px var(--glow);position:relative;z-index:1;border-right-color:transparent}
 .tr.na{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,var(--panel) 0 10px,var(--line) 10px 20px);color:var(--mute);font-size:14px;font-weight:600;padding:0 8px;text-align:center}
 .row.all .tr{height:56px}
-.row.all .c.b{background:var(--busy)}
+.row.all .c.f{background:var(--free);box-shadow:0 0 14px 1px var(--fglow);position:relative;z-index:1;border-right-color:transparent}
+.row.all .c.b,.key i.b{background:repeating-linear-gradient(90deg,var(--busy) 0 5px,transparent 5px 9px) center/100% 3px no-repeat}
 .hrs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));font-size:13px;color:var(--mute);margin:0 0 6px var(--nw)}
 .hrs span:nth-child(2n){visibility:hidden}
 .now{position:absolute;top:0;bottom:0;width:2px;background:var(--now);left:calc(var(--nw) + (100% - var(--nw)) * var(--f));pointer-events:none}
@@ -62,7 +65,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 </head>
 <body>
 <header class="band"><div class="wrap">
-<h1>Коли граємо</h1>
+<h1>Шо, коли?</h1>
 <p id="ans">Завантажую графіки…</p>
 </div></header>
 
@@ -71,7 +74,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <div class="tabs" id="days"></div>
 <div class="hrs" id="hrs"></div>
 <div class="tl" id="tl"></div>
-<div class="key"><span><i style="background:var(--off)"></i>відключення</span><span><i style="background:var(--busy)"></i>разом не можемо</span><span><i style="border:1px solid var(--line)"></i>без заливки — світло є</span></div>
+<div class="key"><span><i style="background:var(--on);box-shadow:0 0 8px var(--glow)"></i>світло є</span><span><i style="background:var(--off)"></i>відключення</span><span><i style="background:var(--free);box-shadow:0 0 8px var(--fglow)"></i>можна грати разом</span><span><i class="b" style="border:1px solid var(--line)"></i>разом не можемо</span></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -139,10 +142,10 @@ function render(){
   $('hrs').innerHTML=Array.from({length:24},(_,h)=>`<span>${h}</span>`).join('');
   const f=common(o);
   const row=(p)=>{const a=slots(p,o);return `<div class="row"><div class="nm">${p.name}<small>черга ${p.queue}</small></div>`+
-    (a?`<div class="tr">${a.map((v,i)=>`<div class="c${v?' o':''}" title="${hm(i)}–${hm(i+1)}: ${v?'відключення':'світло є'}"></div>`).join('')}</div>`
+    (a?`<div class="tr">${a.map((v,i)=>`<div class="c ${v?'o':'l'}" title="${hm(i)}–${hm(i+1)}: ${v?'відключення':'світло є'}"></div>`).join('')}</div>`
       :`<div class="tr na">${status==='loading'?'завантажую…':'графік ще не опубліковано'}</div>`)+`</div>`};
   $('tl').innerHTML=PEOPLE.map(row).join('')
-   +`<div class="row all"><div class="nm">Разом</div>`+(f?`<div class="tr">${f.map((v,i)=>`<div class="c${v?'':' b'}" title="${hm(i)}–${hm(i+1)}: ${v?'можемо грати':'разом не можемо'}"></div>`).join('')}</div>`:`<div class="tr na">чекаю обидва графіки</div>`)+`</div>`
+   +`<div class="row all"><div class="nm">Разом</div>`+(f?`<div class="tr">${f.map((v,i)=>`<div class="c ${v?'f':'b'}" title="${hm(i)}–${hm(i+1)}: ${v?'можемо грати':'разом не можемо'}"></div>`).join('')}</div>`:`<div class="tr na">чекаю обидва графіки</div>`)+`</div>`
    +(o===0?`<div class="now" style="--f:${nowFrac()}"></div>`:'');
   $('wt').textContent='Спільні вікна · '+(o?'завтра':'сьогодні');
   const w=wins(o),ns=nowSlot();
