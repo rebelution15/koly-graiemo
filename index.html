@@ -127,7 +127,8 @@ function allWins(){
 const dayOf=(g,end)=>Math.floor((end?g-1:g)/SL)-1;              // day offset of a slot (end = exclusive)
 const tOf=(g,end)=>hm(end&&g%SL===0?SL:g%SL);                    // clock time of a slot boundary
 const DW=['учора','сьогодні','завтра','післязавтра'],dw=o=>DW[o+1];
-const winsFor=o=>common(o)?allWins().filter(([s,e])=>dayOf(s)<=o&&dayOf(e,1)>=o):null;
+// window cards: only the given day, cut at its midnights
+const winsFor=o=>{const f=common(o);return f?runs(f,1).map(([s,e])=>[s+(o+1)*SL,e+(o+1)*SL]):null};
 const nowFrac=()=>{const d=new Date();return (d.getHours()*60+d.getMinutes())/1440};
 const nowSlot=()=>{const d=new Date();return d.getHours()*2+(d.getMinutes()>=30?1:0)};
 const ago=t=>{const m=Math.round((Date.now()-new Date(t))/60000);return isNaN(m)?'':m<1?'щойно':m<60?m+' хв тому':m<1440?Math.floor(m/60)+' год тому':new Date(t).toLocaleString('uk-UA',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})};
