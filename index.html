@@ -107,7 +107,8 @@ const durM=m=>{const h=Math.floor(m/60),x=m%60;return (h?h+' год':'')+(h&&x?'
 function runs(a,v){const r=[];let s=-1;for(let i=0;i<=SL;i++){const x=i<SL&&a[i]===v;if(x&&s<0)s=i;if(!x&&s>=0){r.push([s,i]);s=-1}}return r}
 
 // slots for person on day offset: array of 0/1, or null if not published
-function slots(p,o){const s=D[p.id]?.days?.[dk(o)];return typeof s==='string'&&/^[01]{48}$/.test(s)?[...s].map(Number):null}
+function slots(p,o){if(o>0&&(D[p.id]?.missing||[]).includes(dk(o)))return null; // a future day without a published schedule is unknown
+  const s=D[p.id]?.days?.[dk(o)];return typeof s==='string'&&/^[01]{48}$/.test(s)?[...s].map(Number):null}
 function common(o){ // null if anyone's schedule is missing
   const f=Array(SL).fill(1);
   for(const p of PEOPLE){const a=slots(p,o);if(!a)return null;for(let i=0;i<SL;i++)if(a[i])f[i]=0}
@@ -139,9 +140,10 @@ function answer(){
   const next=allWins().find(([s,e])=>e>now&&dayOf(s)<=1);
   if(!next){A.innerHTML=common(1)?'Сьогодні й завтра немає спільного вікна':'Сьогодні спільного вікна вже немає<small>Графік на завтра ще не опубліковано</small>';return}
   const [s,e]=next,ed=dayOf(e,1),endTxt=tOf(e,1)+(ed!==dayOf(s)||ed!==0?' '+dw(ed):'');
-  if(s<=now){A.innerHTML='Ґодні зайти<small>до '+esc(endTxt)+', ще '+esc(durM(Math.round((e-now)*30)))+'</small>';return}
+  const tbc=e%SL===0&&ed>=0&&ed<2&&!common(ed+1)?' · на '+dw(ed+1)+' графіка ще нема':''; // window runs into a day without a schedule
+  if(s<=now){A.innerHTML='Ґодні зайти<small>до '+esc(endTxt)+', ще '+esc(durM(Math.round((e-now)*30)))+tbc+'</small>';return}
   A.innerHTML='Ґодні зайти: '+dw(dayOf(s))+' '+tOf(s)+'–'+esc(tOf(e,1)+(ed!==dayOf(s)?' ('+dw(ed)+')':''))
-    +'<small>'+esc(dur(e-s))+' разом · через '+esc(durM(Math.round((s-now)*30)))+'</small>';
+    +'<small>'+esc(dur(e-s))+' разом · через '+esc(durM(Math.round((s-now)*30)))+tbc+'</small>';
 }
 
 function render(){
@@ -157,7 +159,7 @@ function render(){
    +(o===0?`<div class="now" style="--f:${nowFrac()}"></div>`:'');
   $('wt').textContent='Спільні вікна · '+(o?'завтра':'сьогодні');
   const w=winsFor(o),nowG=SL+nowSlot();
-  $('win').innerHTML=f&&f.every(v=>v)?`<div class="none">${o&&PEOPLE.some(p=>(D[p.id]?.missing||[]).includes(dk(o)))?'Чекам шо напишуть':'Графіків немає'}</div>`:!w?`<div class="none">Поки немає обох графіків на ${o?'завтра':'сьогодні'}.</div>`
+  $('win').innerHTML=f&&f.every(v=>v)?`<div class="none">Графіків немає</div>`:!w?`<div class="none">${o?'Чекам шо напишуть':'Поки немає обох графіків на сьогодні.'}</div>`
    :w.length?w.map(([s,e])=>{const past=e<=nowG,sd=dayOf(s),ed=dayOf(e,1);const note=(sd!==o?' · з '+tOf(s)+' '+dw(sd):'')+(ed!==o?' · до '+tOf(e,1)+' '+dw(ed):'');return `<div class="w${past?' past':''}"><b>${tOf(s)}–${tOf(e,1)}</b>${dur(e-s)}${note}</div>`}).join('')
    :`<div class="none">Немає часу, коли світло є в обох.</div>`;
   $('src').innerHTML=PEOPLE.map(p=>{const d=D[p.id];return `<div class="s"><b>${p.name}</b> · черга ${p.queue}
