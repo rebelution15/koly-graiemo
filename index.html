@@ -137,6 +137,7 @@ function answer(){
   if(status==='loading'){A.textContent='Завантажую графіки…';return}
   if(status==='nodb'){A.innerHTML='Графіки не завантажились<small>Перевір інтернет і онови сторінку</small>';return}
   if(!common(0)){A.innerHTML='Графік на сьогодні ще не опубліковано<small>Сторінка оновиться сама, щойно з’являться дані</small>';return}
+  if(common(0).every(v=>v)){A.innerHTML='Балдієм цілий день'+(common(1)?'':'<small>на завтра графіка ще нема</small>');return} // no outages today at all
   const d=new Date(),now=SL+d.getHours()*2+d.getMinutes()/30; // in half-hour units from yesterday 00:00
   const next=allWins().find(([s,e])=>e>now&&dayOf(s)<=1);
   if(!next){A.innerHTML=common(1)?'Сьогодні й завтра немає спільного вікна':'Сьогодні спільного вікна вже немає<small>Графік на завтра ще не опубліковано</small>';return}
