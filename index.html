@@ -40,9 +40,10 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .tr.na{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,var(--panel) 0 10px,var(--line) 10px 20px);color:var(--mute);font-size:14px;font-weight:600;padding:0 8px;text-align:center}
 .row.all .tr{height:56px}
 .row.all .c.f{background:var(--free)}
-.row.all .c.b{background:var(--off)}
-.hrs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));font-size:13px;color:var(--mute);margin:0 0 6px var(--nw)}
+.row.all .c.b{background:var(--err)}
+.hrs{position:relative;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));font-size:13px;color:var(--mute);margin:0 0 6px var(--nw)}
 .hrs span:nth-child(2n){visibility:hidden}
+.hrs .end{position:absolute;right:0;visibility:visible!important}
 .now{position:absolute;top:0;bottom:0;width:2px;background:var(--now);left:calc(var(--nw) + (100% - var(--nw)) * var(--f));pointer-events:none}
 .now::before{content:"зараз";position:absolute;top:-2px;left:4px;font-size:13px;font-weight:700;color:var(--now);background:var(--bg);padding:0 4px;border-radius:4px}
 .key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:12px}
@@ -74,7 +75,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 <div class="tabs" id="days"></div>
 <div class="hrs" id="hrs"></div>
 <div class="tl" id="tl"></div>
-<div class="key"><span><i style="background:var(--on)"></i>світло є</span><span><i style="background:var(--off)"></i>відключення · разом не ґодні</span><span><i style="background:var(--free)"></i>ґодні зайти</span></div>
+<div class="key"><span><i style="background:var(--on)"></i>світло є</span><span><i style="background:var(--off)"></i>відключення</span><span><i style="background:var(--err)"></i>разом не ґодні</span><span><i style="background:var(--free)"></i>ґодні зайти</span></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -149,7 +150,7 @@ function answer(){
 function render(){
   const o=S.day;
   $('days').innerHTML=[0,1].map(i=>`<button data-d="${i}" aria-pressed="${o===i}">${i?'Завтра':'Сьогодні'} · ${esc(dlabel(i))}</button>`).join('');
-  $('hrs').innerHTML=Array.from({length:24},(_,h)=>`<span>${h}</span>`).join('');
+  $('hrs').innerHTML=Array.from({length:24},(_,h)=>`<span>${h}</span>`).join('')+'<span class="end">24</span>';
   const f=common(o);
   const row=(p)=>{const a=slots(p,o);return `<div class="row"><div class="nm">${p.name}<small>черга ${p.queue}</small></div>`+
     (a?`<div class="tr">${a.map((v,i)=>`<div class="c ${v?'o':'l'}" title="${hm(i)}–${hm(i+1)}: ${v?'відключення':'світло є'}"></div>`).join('')}</div>`
